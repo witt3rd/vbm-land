@@ -40,6 +40,7 @@ expect_exit "a module that cannot be imported is a failure, never a pass" 1 lg a
 echo "## the differential self-test"
 conf 'LAND_LEAN_AXIOM_IMPORTS="Good"' 'LAND_LEAN_AXIOM_ROOTS="Good"'
 expect_exit "--selftest: the shared walk equals Lean's own, and planted axioms and broken walks are caught" 0 lg axiom --selftest; out_has "differential test ok"; out_has "negative self-test ok"
+expect_exit "--selftest with AXIOM_DIFF_FULL=1 exercises env.constants.map₁.fold" 0 env AXIOM_DIFF_FULL=1 LAND_LEAN_ROOT="$P" "$ROOT/bin/land-lean" axiom --selftest; out_has "differential test ok"
 
 echo "## the configuration: .land/lean.conf, read by the tool's one parser"
 rm "$P/.land/lean.conf"; expect_exit "no .land/lean.conf: the Lean gates are off, and say so" 2 lg axiom; out_has "no .land/lean.conf"

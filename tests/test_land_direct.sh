@@ -89,7 +89,7 @@ set_conf 'LAND_TEST_CMD=true'
 worker au5; as stranger@example.test stranger@example.test commit "$T/au5" e.txt 1
 lands "with LAND_AUTHORS unset nothing is checked (the key is opt-in: a default of ours would be a bug)" "$T/au5"
 echo "## a signing keys file that exists changes only by its owner"
-set_conf 'LAND_TEST_CMD=true'; seed_push scripts/x.signers "k1"
+seed_push scripts/x.signers "k1"
 worker sg1; echo k2 > "$T/sg1/scripts/x.signers"; git -C "$T/sg1" add -A; git -C "$T/sg1" commit -qm "feat: swap the signing key" -m "Task-ID: t"
 refused "an existing signing keys file changed by an agent is refused" 12 "$T/sg1"
 worker sg2; echo k > "$T/sg2/scripts/new.signers"; git -C "$T/sg2" add -A; git -C "$T/sg2" commit -qm "feat: a first signers file" -m "Task-ID: t"
