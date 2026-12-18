@@ -4,7 +4,7 @@ Interface (the stable part): the `land.conf` keys, the exit codes, the JSON last
 Additive changes to it are minor releases; anything else is major.
 
 
-## Unreleased
+## 0.29.0 (minor; coordinated library releases)
 
 - Repeat `--area NAME` in `land-release` to validate overlapping areas once and publish signed family tags with one atomic push. A coordinated release does not support `--declare`.
 
