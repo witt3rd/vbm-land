@@ -32,6 +32,11 @@ verified() { git -C "$O" -c gpg.format=ssh -c gpg.ssh.allowedSignersFile="$F/$LA
 subh() { local d h; d=$(mktemp -d); git -C "$F" archive --format=tar HEAD "lib/$1" | tar -x --strip-components=2 -C "$d"; h=$(tree_hash "$d"); rm -rf "$d"; echo "$h"; }
 msg() { git -C "$O" tag -l --format='%(contents)' "$1"; }
 
+expect_exit "duplicate member refused" 2 rel --area alpha --area alpha --rc
+: > "$LOG"
+expect_exit "shared dependent validated once" 0 rel --area alpha --area beta --rc
+check "exact union" test "$(paste -sd, "$LOG")" = alpha,beta
+: > "$LOG"
 echo "## the leaf area is released; the others are left alone"
 expect_exit "a repository with registry/ refuses to tag without --area" 2 rel --push; out_has "release one library with --area"
 check "and made no tag" bash -c "! git -C '$O' tag -l | grep -q ."
@@ -116,4 +121,19 @@ expect_exit "the signature check cut out: the rogue-signed tag is made (the refu
 mutant registry "$(git -C "$F" rev-parse HEAD)" 'none' "sed -i '/\\[guard:registry\\]/d' bin/land-release; echo 1.0.0 > ../../VERSION; sed -i '/\"name\":\"delta\"/d' ../areas.json"
 expect_exit "the registry guard cut out: no --area in a repository with registry/ tags the whole repository (v1.0.0)" 0 mrel maint
 check "the whole-repository tag v1.0.0 exists in the mutant (and in the real tool the same state is refused: exit 2 above)" git -C "$MUT" rev-parse -q --verify refs/tags/v1.0.0
+echo '## coordinated release: reject the second tag, then retry both'
+bump alpha 1.0.0
+bump beta 1.0.0
+printf '%s\n' '#!/bin/sh' 'test "$1" != refs/tags/beta/v1.0.0' > "$O/hooks/update"
+chmod +x "$O/hooks/update"
+expect_exit 'atomic push refused' 1 rel --area alpha --area beta --push
+for lib in alpha beta; do
+  check "no partial $lib tag" bash -c "! git -C '$O' rev-parse -q --verify refs/tags/$lib/v1.0.0 && ! git -C '$F' rev-parse -q --verify refs/tags/$lib/v1.0.0"
+done
+rm "$O/hooks/update"
+expect_exit 'retry publishes family' 0 rel --area alpha --area beta --push
+for lib in alpha beta; do
+  check "signed $lib" verified "$lib/v1.0.0"
+  check "same snapshot $lib" test "$(git -C "$O" rev-parse "$lib/v1.0.0^{commit}")" = "$(git -C "$F" rev-parse HEAD)"
+done
 finish

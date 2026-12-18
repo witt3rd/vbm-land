@@ -4,6 +4,10 @@ Interface (the stable part): the `land.conf` keys, the exit codes, the JSON last
 Additive changes to it are minor releases; anything else is major.
 
 
+## Unreleased
+
+- Repeat `--area NAME` in `land-release` to validate overlapping areas once and publish signed family tags with one atomic push. A coordinated release does not support `--declare`.
+
 ## 0.28.1 (patch; Lean v4.37.0 compatibility, interface unchanged)
 
 - **`lean/AxiomGate.lean` uses `env.constants.map₁.fold` instead of `env.constants.map₁.toList`** for Lean v4.37.0 compatibility (`Lean.ImportedConsts` has `fold` and no `toList`; `fold` works identically on Lean v4.35.0, v4.36.0, and v4.37.0). `tests/test_lean_axiom.sh` now also exercises `AXIOM_DIFF_FULL=1`, and `mise.toml` pins Lean 4.37.0.
