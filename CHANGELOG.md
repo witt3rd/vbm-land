@@ -4,6 +4,10 @@ Interface (the stable part): the `land.conf` keys, the exit codes, the JSON last
 Additive changes to it are minor releases; anything else is major.
 
 
+## 0.29.1 (patch; judge movement invalidates reuse)
+
+- Supersede the former canary exception for prior verdicts. Following VBM `441082a` (`Reuse.assess`), a gate-defining trunk move invalidates every previously passed candidate area without widening selection for the edit itself. Ordinary disjoint reuse remains available.
+
 ## 0.29.0 (minor; coordinated library releases)
 
 - Repeat `--area NAME` in `land-release` to validate overlapping areas once and publish signed family tags with one atomic push. A coordinated release does not support `--declare`.

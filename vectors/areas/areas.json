@@ -3031,6 +3031,21 @@
    "wrong_implementation": "lets the inert pattern win over protected"
   },
   {
+   "id": "reuse-canary-movement",
+   "rule": "concurrency",
+   "kind": "reuse",
+   "about": "changing the area map invalidates even a verdict outside the canary",
+   "input": {
+    "areas_file": {"version": 1, "gate_areas": ["tools"], "areas": [
+     {"name": "app", "paths": ["app/*"], "steps": [{"run": "make app"}]},
+     {"name": "tools", "paths": ["tools/*"], "steps": [{"run": "make tools"}]}
+    ]},
+    "mine": [["M", "app/a"]], "moved": [["M", ".land/areas.json"]]
+   },
+   "expect": {"rerun": ["app"], "reused": []},
+   "wrong_implementation": "uses only the selected canary to invalidate verdicts"
+  },
+  {
    "id": "reuse-disjoint-move",
    "rule": "concurrency",
    "kind": "reuse",
@@ -8390,7 +8405,7 @@
    "id": "reuse-gate-areas-move",
    "rule": "5",
    "kind": "reuse",
-   "about": "with gate_areas declared, a trunk move of a gate-defining path touches only the gate areas: my area app, which it does not touch, keeps its verdict",
+   "about": "a gate-defining trunk move invalidates app even when only tools validates the judge edit",
    "input": {
     "areas_file": {
      "version": 1,
@@ -8481,12 +8496,10 @@
     ]
    },
    "expect": {
-    "rerun": [],
-    "reused": [
-     "app"
-    ]
+    "rerun": ["app"],
+    "reused": []
    },
-   "wrong_implementation": "treats a moved gate-defining path as the full suite even when gate_areas narrows it"
+   "wrong_implementation": "carries app across a change to the judge"
   },
   {
    "id": "invalid-gate-areas-unknown",

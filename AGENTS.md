@@ -36,7 +36,7 @@ A consumer repository keeps everything the lander owns in **one folder, `.land/`
 ## Invariants a small edit breaks
 
 - This repository is **public** (`.github/visibility` says `public`): no internal names, hosts or local paths anywhere — `tests/lint.sh` refuses them, and a workflow naming `self-hosted` is refused while that file does not say `private`.
-- A change under `bin/`, `lib/` or `scripts/` is gate-defining (`CONTRIBUTING.md`) and judged by the owner before it lands. Every file in `bin/`, `install`, every `scripts/*` but a `*.conf`, and every `tests/*.sh` must stay executable; `tests/lint.sh` enforces it and exempts `tests/lib.sh`. `lib/*.sh` are sourced, not executable.
+- A change under `bin/`, `lib/` or `scripts/` is gate-defining (`CONTRIBUTING.md`) and requires the policy and verification evidence in `CONTRIBUTING.md`, not a discretionary owner verdict. Authority to publish remains separate. Every file in `bin/`, `install`, every `scripts/*` but a `*.conf`, and every `tests/*.sh` must stay executable; `tests/lint.sh` enforces it and exempts `tests/lib.sh`. `lib/*.sh` are sourced, not executable.
 - `install` writes the vendored copy; `bin/land-check` is the offline drift check that a vendored copy is exactly its pin; `bin/land-update` moves a pin. An interface change (a key, an exit code, the JSON last line, a hook or marker name) needs a `CHANGELOG.md` line and is a minor release if additive, a major one otherwise.
 
 ## Map

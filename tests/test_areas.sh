@@ -134,7 +134,8 @@ mutant "gate_areas replaces what the change touches instead of adding to it" '  
                         touched.setdefault(n, p)'
 mutant "gate_areas is accepted when it names an area that does not exist" '            if x not in seen:
                 raise Refuse("gate_areas names '"'"'%s'"'"', which is not an area" % x)' '            pass'
-mutant "a moved gate-defining path is ignored by reuse" 'not d["full"] and not moved["full"] and' 'not d["full"] and'
+mutant "canary selection hides judge movement from reuse" 'if not moved["gate"]:' 'if True:'
+mutant "a full movement is ignored by reuse" 'not d["full"] and not moved["full"] and' 'not d["full"] and'
 echo "## the lander with the decision cut out is caught"
 cp "$ROOT/lib/areas.sh" "$mk/lib/areas.sh"; cp "$ROOT/lib/areas.py" "$mk/lib/areas.py"; cp "$L" "$mk/bin/land-direct"; cp "$ROOT"/lib/conf.sh "$ROOT"/lib/freeze.sh "$mk/lib/"; cp "$ROOT/bin/no-build-guard" "$mk/bin/"; cp "$ROOT/VERSION" "$mk/"
 sed -i 's|areas_steps "\$wt" "\$run" "\$lt";|:;|' "$mk/lib/areas.sh"; cmp -s "$mk/lib/areas.sh" "$ROOT/lib/areas.sh" && fail "the step-skipping mutant is the original"

@@ -18,7 +18,7 @@ Thank you for looking. A short, honest note about how this repository works.
 - Small: at most about 150 changed lines under `bin/`, `lib/` and `scripts/`, one idea per commit.
 - Conventional Commits subjects (`feat(land): ...`, `fix(red): ...`, `docs: ...`, `test: ...`).
 - A test for the behaviour; a refusal gets a negative test (nothing reached the remote).
-- Files under `bin/`, `lib/` and `scripts/` are gate-defining: a change to them is judged by the relabel-attack suite and by the owner before it lands, so expect more discussion there.
+- Files under `bin/`, `lib/` and `scripts/` are gate-defining: state the intended invariant and the behavior it supersedes before changing the implementation. Preserve existing protections and justify every changed expectation against the contract. Demonstrate a permitted case, a forbidden case and a mutation that reinstates the defect. Run the complete suite including mutation tests through the accepted lander. Missing evidence or a failed check blocks acceptance; changing a test to match the candidate is not evidence. Retain the release acceptance and soak requirements. This is a contributor obligation, not a claim that every step is mechanically enforced. No separate owner judgment of correctness is required; publication permissions are unchanged.
 - An interface change (a `land.conf` key, an exit code, the JSON last line, a hook or marker name) needs a CHANGELOG line, and is a minor release if additive and a major one otherwise.
 - No private names, hosts or local paths anywhere (`tests/lint.sh` refuses them).
 - Releases are made only by the maintainer, signed with the release key ([docs/signing.md](docs/signing.md)). Do not edit `MANIFEST.sha256` by hand: `bin/land-manifest` regenerates it.
