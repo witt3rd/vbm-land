@@ -4,6 +4,10 @@ Interface (the stable part): the `land.conf` keys, the exit codes, the JSON last
 Additive changes to it are minor releases; anything else is major.
 
 
+## 0.29.2 (patch; concurrent kernel checks)
+
+- Run the isolated positive and negative checker controls alongside module replay. Require every verdict, including exit 1 for the planted false theorem. This reduces latency at the cost of more concurrent processes.
+
 ## 0.29.1 (patch; judge movement invalidates reuse)
 
 - Supersede the former canary exception for prior verdicts. Following VBM `441082a` (`Reuse.assess`), a gate-defining trunk move invalidates every previously passed candidate area without widening selection for the edit itself. Ordinary disjoint reuse remains available.
