@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.30.0 (minor; expected-base publication)
 
 - `--validate` returns `validated_base` and `validated_tree`. `--push SHA --expected-base OID` requires a matching validation for that target and rejects intermediate fast-forwardable movement (exit 16).
 
