@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `--validate` returns `validated_base` and `validated_tree`. `--push SHA --expected-base OID` requires a matching validation for that target and rejects intermediate fast-forwardable movement (exit 16).
+
 Interface (the stable part): the `land.conf` keys, the exit codes, the JSON last line, the hook names and the marker file names.
 Additive changes to it are minor releases; anything else is major.
 

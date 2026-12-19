@@ -20,8 +20,10 @@ check "nothing reached the remote" test "$(remote_head)" = "$before"
 check "Tier 1 ran once, on the rebased tree" test "$(wc -l < "$T/count")" = 1
 check "the commit is pinned (refs/vbm-land/validated/<sha>)" test "$(git -C "$T/a" rev-parse "refs/vbm-land/validated/$sha")" = "$sha"
 
+check 'validation identifies the exact base' test "$(field .validated_base)" = "$before"
+check 'validation identifies the exact tree' test "$(field .validated_tree)" = "$(git -C "$T/a" rev-parse "$sha^{tree}")"
 echo "## push: exactly that commit, no check run again"
-( cd "$T/a" && "$L" --push "$sha" >"$T/out" 2>&1 ) && rc=0 || rc=$?
+( cd "$T/a" && "$L" --push "$sha" --expected-base "$before" >"$T/out" 2>&1 ) && rc=0 || rc=$?
 [ "$rc" = 0 ] && pass "--push exits 0" || { fail "--push exited $rc"; sed 's/^/     | /' "$T/out" >&2; }
 check "the typed result is landed" test "$(field .result)" = landed
 check "the remote's head IS the validated commit" test "$(remote_head)" = "$sha"
@@ -38,6 +40,18 @@ check "...and nothing reached the remote" test "$(remote_head)" = "$before"
 ( cd "$T/b" && "$L" --push not-a-sha >"$T/out" 2>&1 ) && rc=0 || rc=$?
 check "an argument that is not a full sha is refused before anything is read (exit 2)" test "$rc" = 2
 check "--push does not combine with --validate" bash -c "cd '$T/b' && ! '$L' --push $real --validate >/dev/null 2>&1"
+
+echo '## even a fast-forwardable change invalidates the expected base'
+worker exact; commit "$T/exact" first.txt first; commit "$T/exact" next.txt next
+( cd "$T/exact" && "$L" --validate >"$T/out" 2>&1 )
+exact=$(field .sha); old=$(field .validated_base)
+mid=$(git -C "$T/exact" rev-parse "$exact^")
+git -C "$T/exact" push -q origin "$mid:refs/heads/main"
+( cd "$T/exact" && "$L" --push "$exact" --expected-base "$old" >"$T/out" 2>&1 ) && rc=0 || rc=$?
+check 'intermediate ancestor refuses stale authorization' test "$rc" = 16
+check 'candidate never advanced the intermediate ref' test "$(remote_head)" = "$mid"
+( cd "$T/exact" && "$L" --push "$exact" --expected-base "$mid" >"$T/out" 2>&1 ) && rc=0 || rc=$?
+check 'substituting a new base does not move the validation pin' test "$rc" = 2
 
 echo "## a moved base: typed, nothing pushed, and validating again lands"
 worker c1; commit "$T/c1" three.txt 3
